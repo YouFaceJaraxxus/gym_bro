@@ -377,7 +377,7 @@ class _MemberProgressPageState extends State<MemberProgressPage> {
           onTap: () async {
             await Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => SessionDetailPage(sessionId: s.id)),
+              MaterialPageRoute(builder: (_) => SessionDetailPage(sessionId: s.id, clientName: widget.displayName)),
             );
             _loadSessions();
           },

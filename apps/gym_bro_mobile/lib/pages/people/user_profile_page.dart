@@ -731,10 +731,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
               Expanded(
                 child: Row(
                   children: [
-                    _CountTile(count: p.counts.posts, label: l10n.peoplePosts),
+                    _CountTile(count: p.counts.posts, label: l10n.peoplePostsLabel(p.counts.posts)),
                     _CountTile(
                       count: p.counts.followers,
-                      label: l10n.peopleFollowers,
+                      label: l10n.peopleFollowersLabel(p.counts.followers),
                       locked: locked,
                       onTap: () => _openList(PeopleListTab.followers),
                     ),
@@ -746,7 +746,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                     ),
                     _CountTile(
                       count: p.counts.friends,
-                      label: l10n.peopleFriends,
+                      label: l10n.peopleFriendsLabel(p.counts.friends),
                       locked: locked,
                       onTap: () => _openList(PeopleListTab.friends),
                     ),

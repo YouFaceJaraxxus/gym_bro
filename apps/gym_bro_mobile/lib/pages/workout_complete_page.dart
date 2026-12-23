@@ -125,7 +125,7 @@ class _WorkoutCompletePageState extends State<WorkoutCompletePage> {
                             child: _StatTile(
                               icon: Icons.repeat_rounded,
                               label: l10n.workoutCompleteSets,
-                              value: session.setLogs.length.toDouble(),
+                              value: session.setCount.toDouble(),
                               format: (v) => '${v.round()}',
                               delay: 1,
                               calm: calm,

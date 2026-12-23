@@ -439,10 +439,10 @@ class _SocialHeaderCard extends StatelessWidget {
             else
               Row(
                 children: [
-                  count(s?.counts.posts, l10n.peoplePosts, null),
-                  count(s?.counts.followers, l10n.peopleFollowers, s == null ? null : PeopleListTab.followers),
+                  count(s?.counts.posts, l10n.peoplePostsLabel(s?.counts.posts ?? 0), null),
+                  count(s?.counts.followers, l10n.peopleFollowersLabel(s?.counts.followers ?? 0), s == null ? null : PeopleListTab.followers),
                   count(s?.counts.following, l10n.peopleFollowing, s == null ? null : PeopleListTab.following),
-                  count(s?.counts.friends, l10n.peopleFriends, s == null ? null : PeopleListTab.friends),
+                  count(s?.counts.friends, l10n.peopleFriendsLabel(s?.counts.friends ?? 0), s == null ? null : PeopleListTab.friends),
                 ],
               ),
             const SizedBox(height: 8),

@@ -35,6 +35,9 @@ class RouteLog extends NavigatorObserver {
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => events.add('pop ${_name(route)}');
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => events.add('remove ${_name(route)}');
 }
 
 Widget authApp({required String initialRoute, NavigatorObserver? observer}) => MaterialApp(

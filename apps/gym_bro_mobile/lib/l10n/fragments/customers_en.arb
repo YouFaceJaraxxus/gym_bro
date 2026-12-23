@@ -23,7 +23,7 @@
   "customersChooseClassesHint": "Optional. They accept each class invite themselves, and you can change this later.",
   "customersNoActiveClasses": "You have no active classes to invite them to yet.",
   "customersJustAdd": "Just add",
-  "customersInviteToClasses": "{count, plural, =1{Invite to 1 class} other{Invite to {count} classes}}",
+  "customersInviteToClasses": "{count, plural, =0{Invite to classes} =1{Invite to 1 class} other{Invite to {count} classes}}",
   "@customersInviteToClasses": {
     "placeholders": {
       "count": {

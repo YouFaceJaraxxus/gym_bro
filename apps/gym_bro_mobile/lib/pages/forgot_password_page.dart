@@ -122,7 +122,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         ),
         const SizedBox(height: 32),
         FilledButton(
-          onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
+          // Back to the login it was opened from, not a second one on top.
+          onPressed: () => Navigator.canPop(context)
+              ? Navigator.pop(context)
+              : Navigator.pushReplacementNamed(context, '/login'),
           child: Text(l10n.shellHomeBackToLogin),
         ),
       ],

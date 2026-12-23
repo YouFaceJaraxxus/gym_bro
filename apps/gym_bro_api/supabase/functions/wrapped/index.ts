@@ -33,7 +33,9 @@ async function handler(req: Request): Promise<Response> {
     return json({
       today,
       current_year: currentYear,
-      years: all.map((y) => availability(y, today, years.includes(y))),
+      // has_data: any workout or check-in that year. The current year opens
+      // regardless (a quiet-year recap), but nobody is pointed at an empty one.
+      years: all.map((y) => ({ ...availability(y, today, years.includes(y)), has_data: years.includes(y) })),
     });
   }
 

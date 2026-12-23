@@ -83,7 +83,8 @@ void main() {
       expect(stored!['access_token'], 'invite-access');
       expect(stored['refresh_token'], 'invite-refresh');
 
-      expect(routes.events, ['replace /verify-invite -> /home']);
+      // Home replaces the whole stack: Back can't return to an auth screen.
+      expect(routes.events, ['push /home', 'remove /verify-invite', 'remove /login', 'remove /']);
       expect(find.text('<home>'), findsOneWidget);
     });
 

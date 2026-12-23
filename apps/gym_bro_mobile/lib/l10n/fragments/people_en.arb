@@ -191,5 +191,29 @@
   "peopleDiscard": "Discard",
   "peopleViewProfile": "View profile",
   "peopleRequestsSubtitle": "Follow and friend requests",
-  "peopleSettingSaved": "Saved"
+  "peopleSettingSaved": "Saved",
+  "peoplePostsLabel": "{count, plural, =1{Post} other{Posts}}",
+  "@peoplePostsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleFollowersLabel": "{count, plural, =1{Follower} other{Followers}}",
+  "@peopleFollowersLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleFriendsLabel": "{count, plural, =1{Friend} other{Friends}}",
+  "@peopleFriendsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

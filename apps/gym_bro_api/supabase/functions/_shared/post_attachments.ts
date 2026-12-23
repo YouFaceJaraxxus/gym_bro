@@ -1,7 +1,7 @@
 import { sql } from "npm:kysely@^0.27";
 import { db } from "./config.ts";
 import { type Caller, isSuperUser, jsonError } from "./auth.ts";
-import { userDropRows } from "./progress.ts";
+import { userDropRows, workingSetCount, workingSetsOfDrops } from "./progress.ts";
 import { canSeeFoodItem, canSeeRecipe } from "./nutrition.ts";
 import type { MealSlotType, PostType } from "../../types/schema/public.ts";
 
@@ -88,7 +88,13 @@ export async function buildAttachment(
           .where("id", "=", refId!).executeTakeFirst();
         if (!t || !ok(visible(caller, t))) return notFound("Workout");
         const { rows: [c] } = await sql<{ exercise_count: number; set_count: number }>`
-          SELECT count(DISTINCT tse.exercise_id)::int AS exercise_count, count(DISTINCT ts.id)::int AS set_count
+          SELECT count(DISTINCT tse.exercise_id)::int AS exercise_count,
+                 -- Planned sets: every row, except a drop set's rows (one set).
+                 (SELECT COALESCE(SUM(CASE WHEN ts2.type = 'dropset' THEN 1 ELSE
+                          GREATEST(1, (SELECT count(*) FROM training_set_exercise e2
+                                         JOIN training_set_drop d2 ON d2.training_set_exercise_id = e2.id
+                                        WHERE e2.training_set_id = ts2.id)) END), 0)::int
+                    FROM training_set ts2 WHERE ts2.training_id = ${t.id}) AS set_count
             FROM training_set ts LEFT JOIN training_set_exercise tse ON tse.training_set_id = ts.id
            WHERE ts.training_id = ${t.id}`.execute(db);
         return {
@@ -239,7 +245,7 @@ async function workout(caller: Caller, sessionId: string): Promise<Built | Respo
   }>`
     WITH d AS (${userDropRows(caller.id)})
     SELECT d.exercise_id, x.name,
-           count(DISTINCT d.set_log_id)::int AS sets,
+           ${workingSetsOfDrops("d")} AS sets,
            COALESCE(sum(d.volume_kg), 0)::float8 AS volume_kg,
            (array_agg(d.weight_kg::float8 ORDER BY d.e1rm DESC NULLS LAST, d.weight_kg DESC NULLS LAST))[1] AS best_weight_kg,
            (array_agg(d.reps ORDER BY d.e1rm DESC NULLS LAST, d.weight_kg DESC NULLS LAST))[1] AS best_reps
@@ -249,7 +255,7 @@ async function workout(caller: Caller, sessionId: string): Promise<Built | Respo
      ORDER BY min(d.started_at), sets DESC
   `.execute(db);
   const { rows: [counts] } = await sql<{ set_count: number }>`
-    SELECT count(*)::int AS set_count FROM session_set_log WHERE session_id = ${s.id}`.execute(db);
+    SELECT ${workingSetCount(sql`${s.id}::uuid`)} AS set_count`.execute(db);
 
   return {
     ref_id: s.id,

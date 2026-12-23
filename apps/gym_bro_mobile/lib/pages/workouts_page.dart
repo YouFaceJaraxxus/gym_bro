@@ -640,7 +640,7 @@ class RoutineCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        l10n.trainingRoutineTrainingCount(routine.trainings.length),
+                        l10n.trainingRoutineTrainingCount(routine.trainingCount),
                         style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                       ),
                     ],

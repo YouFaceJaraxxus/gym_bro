@@ -2620,6 +2620,13 @@
       }
     }
   },
+  "@peopleFollowersLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@peopleFriendRequestFrom": {
     "placeholders": {
       "name": {
@@ -2628,6 +2635,13 @@
     }
   },
   "@peopleFriendRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@peopleFriendsLabel": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -2696,6 +2710,13 @@
     "placeholders": {
       "query": {
         "type": "String"
+      }
+    }
+  },
+  "@peoplePostsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -4232,6 +4253,13 @@
       }
     }
   },
+  "@trainingLogFinishMessageClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@trainingLogNewPr": {
     "placeholders": {
       "exercise": {
@@ -4514,6 +4542,16 @@
   },
   "@trainingRestRemaining": {
     "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@trainingResumeCardBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
       "time": {
         "type": "String"
       }
@@ -6152,7 +6190,7 @@
   "customersEmptyTitle": "No customers yet",
   "customersInvite": "Invite",
   "customersInviteCancelled": "Invite cancelled",
-  "customersInviteToClasses": "{count, plural, =1{Invite to 1 class} other{Invite to {count} classes}}",
+  "customersInviteToClasses": "{count, plural, =0{Invite to classes} =1{Invite to 1 class} other{Invite to {count} classes}}",
   "customersInvited": "Invite sent",
   "customersJustAdd": "Just add",
   "customersLogPastSession": "Log a past session",
@@ -6903,12 +6941,14 @@
   "peopleFollowRequestsCount": "{count, plural, =1{1 follow request} other{{count} follow requests}}",
   "peopleFollowRequestsTab": "Follow requests",
   "peopleFollowers": "Followers",
+  "peopleFollowersLabel": "{count, plural, =1{Follower} other{Followers}}",
   "peopleFollowing": "Following",
   "peopleFriendRequestFrom": "{name} sent you a friend request",
   "peopleFriendRequestSent": "Request sent",
   "peopleFriendRequestsCount": "{count, plural, =1{1 friend request} other{{count} friend requests}}",
   "peopleFriendRequestsTab": "Friend requests",
   "peopleFriends": "Friends",
+  "peopleFriendsLabel": "{count, plural, =1{Friend} other{Friends}}",
   "peopleGoPublicBody": "Anyone will be able to see your posts and follower lists, and all pending follow requests will be accepted.",
   "peopleGoPublicConfirm": "Switch to public",
   "peopleGoPublicTitle": "Switch to a public account?",
@@ -6975,6 +7015,7 @@
   "peopleNonFollowerMessagesPrivate": "People you haven't approved as followers can send you message requests.",
   "peopleNonFollowerMessagesPublic": "People who don't follow you can message you directly.",
   "peoplePosts": "Posts",
+  "peoplePostsLabel": "{count, plural, =1{Post} other{Posts}}",
   "peoplePrivacy": "Privacy",
   "peoplePrivacySubtitle": "Private account, messages, activity status",
   "peoplePrivateAccount": "Private account",
@@ -8119,16 +8160,22 @@
   "trainingLogChooseExercise": "Tap to choose an exercise",
   "trainingLogCouldNotLogSet": "Could not log set: {error}",
   "trainingLogCouldNotStart": "Could not start",
+  "trainingLogDiscard": "Discard",
   "trainingLogElapsed": "Elapsed time {time}",
   "trainingLogEnterReps": "Enter the number of reps",
   "trainingLogEstimated1rm": "Estimated 1RM ≈ {weight}",
   "trainingLogExercise": "Exercise",
   "trainingLogFinish": "Finish",
   "trainingLogFinishMessage": "This will record the end time of your workout.",
+  "trainingLogFinishMessageClient": "This will record the end time of {name}'s workout.",
   "trainingLogFinishMessageOffline": "This will record the end time of your workout. Sets saved offline will sync when you're back online.",
   "trainingLogFinishTitle": "Finish session?",
   "trainingLogFirstSetHint": "Tap below to log your first set",
   "trainingLogKeepGoing": "Keep going",
+  "trainingLogLeave": "Leave",
+  "trainingLogLeaveMessage": "It stays in progress with the sets you logged. Resume it from Train any time, or discard it.",
+  "trainingLogLeaveMessageEmpty": "Nothing is logged yet. Keep it open to resume from Train later, or discard it.",
+  "trainingLogLeaveTitle": "Leave this workout?",
   "trainingLogLog": "Log",
   "trainingLogLogASet": "Log a Set",
   "trainingLogLogSet": "Log Set",
@@ -8328,6 +8375,8 @@
   "trainingRestRemaining": "{time} of rest remaining",
   "trainingRestSkip": "Skip",
   "trainingRestTitle": "Rest",
+  "trainingResumeCardBody": "{name} · started {time}",
+  "trainingResumeCardTitle": "Workout in progress",
   "trainingRoutineAdd": "Add",
   "trainingRoutineDayHint": "Day",
   "trainingRoutineDeleteTitle": "Delete routine?",
@@ -8401,6 +8450,7 @@
   "trainingSessionRemoveDrop": "Remove drop",
   "trainingSessionRepType": "Type",
   "trainingSessionRepsWholeNumber": "Reps must be a whole number",
+  "trainingSessionResume": "Resume",
   "trainingSessionSendComment": "Send comment",
   "trainingSessionSetDeleteMessage": "This logged set will be permanently removed.",
   "trainingSessionSetDeleteTitle": "Delete set?",

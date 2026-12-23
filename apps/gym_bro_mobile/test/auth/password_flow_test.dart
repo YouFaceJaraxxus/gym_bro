@@ -53,8 +53,8 @@ void main() {
       expect(routes.events, isEmpty);
 
       await tapButton(tester, find.text(en.shellHomeBackToLogin));
-      // Replaces itself with a new /login (the original login page stays below it).
-      expect(routes.events, ['replace /forgot-password -> /login']);
+      // Pops back to the login it came from (no second login stacked on it).
+      expect(routes.events, ['pop /forgot-password']);
       expect(find.widgetWithText(AppBar, en.shellLogIn), findsOneWidget);
     });
 
@@ -113,7 +113,8 @@ void main() {
       expect(req.headers['authorization'], 'Bearer recovery-access');
       expect(req.headers['content-type'], startsWith('application/json'));
       expect(bodyOf(req), {'password': 'brandnew1'});
-      expect(routes.events, ['replace /reset-password -> /home']);
+      // Home replaces the whole stack: Back can't return to an auth screen.
+      expect(routes.events, ['push /home', 'remove /reset-password', 'remove /']);
       expect(find.text('<home>'), findsOneWidget);
     });
 

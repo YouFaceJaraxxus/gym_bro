@@ -35,14 +35,24 @@ class WrappedAvailability {
   /// When it opens (Dec 1 of the year); null for a past year without data.
   final DateTime? availableFrom;
 
+  /// Anything logged that year. Index responses only; true when absent.
+  final bool hasData;
+
   /// 'not_yet' · 'no_data' (when not available).
   final String? reason;
 
-  const WrappedAvailability({required this.year, required this.available, this.availableFrom, this.reason});
+  const WrappedAvailability({
+    required this.year,
+    required this.available,
+    this.availableFrom,
+    this.reason,
+    this.hasData = true,
+  });
 
   factory WrappedAvailability.fromJson(Map<String, dynamic> j) => WrappedAvailability(
         year: _toInt(j['year']),
         available: j['available'] == true,
+        hasData: j['has_data'] != false,
         availableFrom: _day(j['available_from']),
         reason: j['reason'] as String?,
       );
@@ -66,7 +76,8 @@ class WrappedIndex {
   /// latest past year with a recap that isn't in [viewed].
   int? bannerYear(Set<int> viewed) {
     for (final y in years) {
-      if (!y.available) continue;
+      // Nothing logged: no banner (the recap would be a "quiet year").
+      if (!y.available || !y.hasData) continue;
       if (y.year == currentYear) return y.year;
       if (!viewed.contains(y.year)) return y.year;
     }

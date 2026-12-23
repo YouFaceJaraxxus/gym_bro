@@ -60,7 +60,9 @@ void main() {
     expect(stored['user_profile'], contains('"is_trainer":true'));
 
     expect(find.text('<home>'), findsOneWidget);
-    expect(routes.events, ['replace /login -> /home']);
+    // Home replaces the whole stack (signup, forgot password…): Back can't
+    // return to a login screen.
+    expect(routes.events, ['push /home', 'remove /login', 'remove /']);
   });
 
   testWidgets('API error is shown, the user stays on the page and can retry', (tester) async {

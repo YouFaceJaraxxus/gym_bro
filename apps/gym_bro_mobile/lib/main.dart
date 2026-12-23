@@ -61,6 +61,10 @@ class GymBroApp extends StatelessWidget {
         // Serbian is offered in Latin script only; plain `sr` exists as a
         // fallback for devices set to Serbian.
         supportedLocales: AppLocalizations.supportedLocales,
+        // Edge-to-edge (forced on Android 15+): in landscape the system
+        // navigation bar or a notch sits at the side; keep content clear of
+        // it. Top and bottom are left to app bars and bottom bars.
+        builder: (context, child) => SafeArea(top: false, bottom: false, child: child ?? const SizedBox.shrink()),
         initialRoute: '/',
         routes: {
           '/': (_) => const _AppInit(),

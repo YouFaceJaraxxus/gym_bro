@@ -12,6 +12,7 @@ import {
 import { dailyPlanSlots } from "../_shared/nutrition.ts";
 import { generateEntries, isTimezone, MAX_WINDOW_DAYS } from "../_shared/plans.ts";
 import { type LibraryKind, libraryAccess } from "../_shared/shares.ts";
+import { doneWorkoutEntryIds } from "../_shared/streaks.ts";
 import type { FoodLogTable } from "../../types/schema/public.ts";
 
 // Planned workouts and meals on someone's calendar, from the routines and
@@ -125,6 +126,14 @@ type Access = "ok" | "private" | "unavailable";
  * "unavailable" (deleted); null when the entry never had that link.
  */
 async function shape(rows: EntryRow[], viewer: Caller) {
+  // A planned workout without its own session can still be done by a
+  // workout that day, as the streak counts it (one workout per plan).
+  const doneByDay = new Set<string>();
+  const open = rows.filter((e) => e.kind === "workout" && e.training_session_id === null && !e.skipped);
+  for (const userId of new Set(open.map((e) => e.user_id))) {
+    const days = open.filter((e) => e.user_id === userId).map((e) => e.plan_date).sort();
+    for (const id of await doneWorkoutEntryIds(userId, days[0], days[days.length - 1])) doneByDay.add(id);
+  }
   const memo = new Map<string, Promise<Access>>();
   const access = (kind: LibraryKind, id: string | null, name: string | null): Promise<Access | null> => {
     if (!id) return Promise.resolve(name ? "unavailable" : null);
@@ -133,7 +142,9 @@ async function shape(rows: EntryRow[], viewer: Caller) {
     return memo.get(key)!;
   };
   return await Promise.all(rows.map(async (e) => {
-    const done = e.kind === "workout" ? e.training_session_id !== null : e.logged_count > 0;
+    const done = e.kind === "workout"
+      ? e.training_session_id !== null || doneByDay.has(e.id)
+      : e.logged_count > 0;
     const [source, training, day] = await Promise.all([
       e.kind === "workout"
         ? access("routine", e.routine_id, e.routine_name)

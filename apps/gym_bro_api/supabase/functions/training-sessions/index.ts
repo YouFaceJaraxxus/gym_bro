@@ -10,7 +10,7 @@ import {
   requireCaller,
 } from "../_shared/auth.ts";
 import { notify } from "../_shared/notify.ts";
-import { userDropRows } from "../_shared/progress.ts";
+import { userDropRows, workingSetCount } from "../_shared/progress.ts";
 import { streakAfterWorkout } from "../_shared/streaks.ts";
 import { syncChallengesLater } from "../_shared/challenges.ts";
 import { libraryAccess } from "../_shared/shares.ts";
@@ -34,10 +34,8 @@ const COMMENT_COUNT = sql<number>`(
   SELECT COUNT(*)::int FROM session_comment sc WHERE sc.session_id = training_session.id
 )`.as("comment_count");
 
-/** Sets logged in the session (the list leaves the set logs out). */
-const SET_COUNT = sql<number>`(
-  SELECT COUNT(*)::int FROM session_set_log sl WHERE sl.session_id = training_session.id
-)`.as("set_count");
+/** Working sets logged in the session (the list leaves the set logs out). */
+const SET_COUNT = workingSetCount(sql`training_session.id`).as("set_count");
 
 /** The followed training's name; null for free sessions or a deleted training. */
 const TRAINING_NAME = sql<string | null>`(
@@ -205,15 +203,19 @@ async function fetchSetLogWithDrops(setLogId: string, executor: Kysely<Database>
 async function fetchSessionDetail(sessionId: string) {
   const session = await db
     .selectFrom("training_session")
-    .select([...SESSION_COLS, COMMENT_COUNT, TRAINER_NAME, TRAINING_NAME])
+    .select([...SESSION_COLS, COMMENT_COUNT, TRAINER_NAME, TRAINING_NAME, SET_COUNT])
     .where("id", "=", sessionId)
     .executeTakeFirst();
 
   if (!session) return null;
 
+  // exercise_name lets the app show (and resume) a free-form session.
   const setLogs = await db
     .selectFrom("session_set_log")
     .select(SET_LOG_COLS)
+    .select(sql<string | null>`(SELECT e.name FROM exercise e WHERE e.id = session_set_log.exercise_id)`.as(
+      "exercise_name",
+    ))
     .where("session_id", "=", sessionId)
     .orderBy("position", "asc")
     .execute();
@@ -678,6 +680,12 @@ async function handler(req: Request): Promise<Response> {
       if (Array.isArray(drops) && drops.length) {
         await trx.insertInto("session_drop_log").values(toDropInserts(setLog.id, drops)).execute();
       }
+      // Last activity: the jobs sweep ends a forgotten session at this time.
+      await trx
+        .updateTable("training_session")
+        .set({ updated_at: new Date().toISOString() })
+        .where("id", "=", id)
+        .execute();
 
       return await fetchSetLogWithDrops(setLog.id, trx);
     });

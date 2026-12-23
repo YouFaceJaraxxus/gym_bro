@@ -1,7 +1,7 @@
 import { sql } from "npm:kysely@^0.27";
 import { db } from "./config.ts";
 import { notify } from "./notify.ts";
-import { userDropRows } from "./progress.ts";
+import { userDropRows, workingSetCount, workingSetsOfDrops } from "./progress.ts";
 import { SESSION_MINUTES_CAP } from "./challenges.ts";
 
 // Gym Bro Wrapped: someone's year in training (GET /wrapped/:year).
@@ -12,7 +12,8 @@ import { SESSION_MINUTES_CAP } from "./challenges.ts";
 //   least one logged set, started in the year. Unlike streaks and challenges
 //   late logging counts: it's a recap, not a competition;
 // * minutes cap one workout at SESSION_MINUTES_CAP; volume is kg × reps over
-//   counted sets (see _shared/progress.ts); sets are logged sets;
+//   counted sets (see _shared/progress.ts); sets are working sets (every logged
+//   row, a drop set counting once: workingSetCount);
 // * a PR is a workout whose best e1RM (Epley) for an exercise beat every
 //   earlier workout's, earlier years included (as on the progress screen);
 // * the longest streak is the longest the streak engine reached during the
@@ -130,7 +131,7 @@ export async function buildWrapped(userId: string, tz: string, year: number) {
       (SELECT COUNT(DISTINCT local_at::date) FROM w)::int AS active_days,
       (SELECT COALESCE(FLOOR(SUM(LEAST(GREATEST(EXTRACT(EPOCH FROM (ended_at - started_at)), 0) / 60,
                                        ${SESSION_MINUTES_CAP}))), 0) FROM w)::int AS minutes,
-      (SELECT COUNT(*) FROM session_set_log l WHERE l.session_id IN (SELECT id FROM w))::int AS sets,
+      ${workingSetCount(sql`SELECT id FROM w`)} AS sets,
       (SELECT to_char(MIN(local_at), 'YYYY-MM-DD') FROM w) AS first_workout_on,
       ARRAY(SELECT (SELECT COUNT(*) FROM w WHERE EXTRACT(ISODOW FROM w.local_at) = d)::int
               FROM generate_series(1, 7) d ORDER BY d) AS by_weekday,
@@ -150,7 +151,7 @@ export async function buildWrapped(userId: string, tz: string, year: number) {
        ORDER BY exercise_id, e1rm DESC, started_at
     ),
     per AS (
-      SELECT dd.exercise_id, COUNT(DISTINCT dd.set_log_id)::int AS sets, SUM(dd.volume_kg) AS volume_kg
+      SELECT dd.exercise_id, ${workingSetsOfDrops("dd")} AS sets, SUM(dd.volume_kg) AS volume_kg
         FROM dd WHERE dd.exercise_id IS NOT NULL GROUP BY dd.exercise_id
     )
     SELECT

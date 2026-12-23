@@ -1,4 +1,4 @@
-import { sql, type Transaction } from "npm:kysely@^0.27";
+import { type Kysely, sql, type Transaction } from "npm:kysely@^0.27";
 import { db } from "./config.ts";
 import { generateEntries, isTimezone, MAX_WINDOW_DAYS } from "./plans.ts";
 import { notify } from "./notify.ts";
@@ -247,7 +247,7 @@ export type StreakStatus = StreakRow & {
   week_remaining: number;
 };
 
-type Tx = Transaction<Database>;
+type Tx = Transaction<Database> | Kysely<Database>;
 
 /** A DATE column as 'YYYY-MM-DD' (pg would parse it into a Date at local midnight). */
 export function dayCol<C extends "settled_since" | "settled_through" | "since" | "on_date" | "reminded_on">(col: C) {
@@ -286,6 +286,26 @@ async function loadWorkouts(trx: Tx, userId: string, tz: string, from: string, t
      ORDER BY s.started_at
   `.execute(trx);
   return rows.rows.map((r): SimWorkout => ({ day: r.day, planEntryId: r.plan_entry_id }));
+}
+
+/**
+ * Planned workouts of [userId] on [from, to] that count as done by the
+ * streak's rules (see [doneEntryIds]): a linked session, or else a finished
+ * workout that day not linked to another plan. Plan views use it so they
+ * agree with the streak.
+ */
+export async function doneWorkoutEntryIds(
+  userId: string,
+  from: string,
+  to: string,
+  tzHint?: string | null,
+): Promise<Set<string>> {
+  const tz = await userTimezone(userId, tzHint);
+  const [workouts, entries] = await Promise.all([
+    loadWorkouts(db, userId, tz, from, to),
+    loadEntries(db, userId, tz, from, to),
+  ]);
+  return doneEntryIds(entries.map((e) => ({ id: e.id, day: e.day, skipped: e.skipped })), workouts);
 }
 
 /** Planned workouts of [userId] on [from, to], from the day each plan was assigned on. */

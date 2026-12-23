@@ -198,10 +198,15 @@ class _SessionsPageState extends State<SessionsPage> {
             return _SessionCard(
               session: s,
               onTap: () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => SessionDetailPage(sessionId: s.id)),
-                );
+                // In progress: carry on in the logger (my own, not a client's).
+                if (s.isActive && widget.asTrainerId == null) {
+                  await resumeSession(context, s.id);
+                } else {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => SessionDetailPage(sessionId: s.id)),
+                  );
+                }
                 _load(reset: true);
               },
             );

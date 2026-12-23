@@ -672,7 +672,10 @@ Deno.serve(async (req: Request) => {
     if (!email) return jsonError("email is required", 400);
 
     const redirectTo = Deno.env.get("APP_INVITE_REDIRECT_URL") ?? "gymbroo://auth/callback";
-    await supabaseAdmin.auth.resetPasswordForEmail(email, { redirectTo });
+    const { error } = await supabaseAdmin.auth.resetPasswordForEmail(email, { redirectTo });
+    // Still 200 (no account enumeration), but a mailer failure (e.g. the
+    // built-in SMTP's rate limit) must show up in the function logs.
+    if (error) console.error(`forgot-password: reset email failed (${error.status ?? "?"}): ${error.message}`);
 
     return json({ success: true });
   }

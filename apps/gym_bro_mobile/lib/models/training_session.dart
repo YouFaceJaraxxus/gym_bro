@@ -68,6 +68,9 @@ class SessionSetLog {
   final String sessionId;
   final String? trainingSetId;
   final String? exerciseId;
+
+  /// The exercise's name, on session detail responses (free-form sets).
+  final String? exerciseName;
   final int position;
   final String? note;
   final List<SessionDropLog> dropLogs;
@@ -84,6 +87,7 @@ class SessionSetLog {
     required this.sessionId,
     this.trainingSetId,
     this.exerciseId,
+    this.exerciseName,
     required this.position,
     this.note,
     required this.dropLogs,
@@ -100,6 +104,7 @@ class SessionSetLog {
       sessionId: json['session_id'] as String,
       trainingSetId: json['training_set_id'] as String?,
       exerciseId: json['exercise_id'] as String?,
+      exerciseName: json['exercise_name'] as String?,
       position: json['position'] as int? ?? 0,
       note: json['note'] as String?,
       dropLogs: rawDrops
@@ -192,7 +197,9 @@ class TrainingSession {
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
       commentCount: int.tryParse(json['comment_count']?.toString() ?? '') ?? 0,
-      setCount: rawLogs.isNotEmpty ? rawLogs.length : int.tryParse('${json['set_count']}'),
+      // Working sets from the server (a drop set counts once); older
+      // responses without it fall back to the set logs.
+      setCount: int.tryParse('${json['set_count']}') ?? (rawLogs.isNotEmpty ? rawLogs.length : null),
       streak: StreakUpdate.maybeFromJson(json['streak']),
     );
   }

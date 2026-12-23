@@ -89,6 +89,11 @@ class _HomeMenuPageState extends State<HomeMenuPage> {
 
   /// Opens [page]; on return, refreshes the profile (and the review count),
   /// since most of these screens can change what the user is.
+  /// [TrainerClassesPage] is a bare tab view (the Schedule tab embeds it):
+  /// pushed on its own it needs an app bar, with a back button.
+  Future<void> _openTrainerClasses(String title, Widget page) =>
+      _open(Scaffold(appBar: AppBar(title: Text(title)), body: page));
+
   Future<void> _open(Widget page, {bool refresh = false}) async {
     await Navigator.push<void>(
       context,
@@ -244,17 +249,17 @@ class _HomeMenuPageState extends State<HomeMenuPage> {
                 _MenuItem(
                   Icons.event_note_outlined,
                   l10n.rolesMenuTrainerClasses,
-                  () => _open(const TrainerClassesPage()),
+                  () => _openTrainerClasses(l10n.rolesMenuTrainerClasses, const TrainerClassesPage()),
                 ),
                 _MenuItem(
                   Icons.repeat,
                   l10n.rolesMenuTrainerTimetables,
-                  () => _open(const TrainerClassesPage(initialTab: 1)),
+                  () => _openTrainerClasses(l10n.rolesMenuTrainerTimetables, const TrainerClassesPage(initialTab: 1)),
                 ),
                 _MenuItem(
                   Icons.groups_outlined,
                   l10n.rolesMenuTrainerClients,
-                  () => _open(const TrainerClassesPage(initialTab: 2)),
+                  () => _openTrainerClasses(l10n.rolesMenuTrainerClients, const TrainerClassesPage(initialTab: 2)),
                 ),
                 _MenuItem(
                   Icons.assignment_outlined,

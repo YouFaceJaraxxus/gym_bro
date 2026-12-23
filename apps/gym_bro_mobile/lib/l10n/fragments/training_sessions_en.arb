@@ -534,5 +534,31 @@
   "trainingMemberNoRoutines": "No routines assigned",
   "trainingMemberNoSessions": "No training sessions logged yet",
   "trainingMemberProgramWorkout": "Program workout",
-  "trainingMemberNoMealPlans": "No meal plans assigned"
+  "trainingMemberNoMealPlans": "No meal plans assigned",
+  "trainingLogLeaveTitle": "Leave this workout?",
+  "trainingLogLeaveMessage": "It stays in progress with the sets you logged. Resume it from Train any time, or discard it.",
+  "trainingLogLeaveMessageEmpty": "Nothing is logged yet. Keep it open to resume from Train later, or discard it.",
+  "trainingLogLeave": "Leave",
+  "trainingLogDiscard": "Discard",
+  "trainingSessionResume": "Resume",
+  "trainingResumeCardTitle": "Workout in progress",
+  "trainingResumeCardBody": "{name} · started {time}",
+  "@trainingResumeCardBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trainingLogFinishMessageClient": "This will record the end time of {name}'s workout.",
+  "@trainingLogFinishMessageClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

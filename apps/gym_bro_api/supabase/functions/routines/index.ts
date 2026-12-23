@@ -1,4 +1,4 @@
-import type { Kysely } from "npm:kysely@^0.27";
+import { type Kysely, sql } from "npm:kysely@^0.27";
 import { db } from "../_shared/config.ts";
 import {
   type Caller,
@@ -195,8 +195,22 @@ async function handler(req: Request): Promise<Response> {
           .execute()
       : [];
     const thumbMap = Object.fromEntries(thumbnails.map((t) => [t.routine_id, t]));
+    // The list leaves the schedule out; the count is enough for list rows.
+    const counts = ids.length
+      ? await db
+          .selectFrom("routine_training")
+          .select(["routine_id", sql<number>`count(*)::int`.as("n")])
+          .where("routine_id", "in", ids)
+          .groupBy("routine_id")
+          .execute()
+      : [];
+    const countMap = Object.fromEntries(counts.map((c) => [c.routine_id, c.n]));
 
-    return json(routines.map((r) => ({ ...r, thumbnail: thumbMap[r.id] ?? null })));
+    return json(routines.map((r) => ({
+      ...r,
+      thumbnail: thumbMap[r.id] ?? null,
+      training_count: countMap[r.id] ?? 0,
+    })));
   }
 
   // ── GET /routines/:id ────────────────────────────────────────────────────────

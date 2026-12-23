@@ -137,15 +137,21 @@ class WrappedBannerCard extends StatelessWidget {
                               children: [
                                 const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 16),
                                 const SizedBox(width: 6),
+                                // Shrinks rather than cutting "GYM BRO WRAPPED" on
+                                // narrow phones (the year takes the other half).
                                 Flexible(
-                                  child: Text(
-                                    l10n.wrappedBannerKicker.toUpperCase(),
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.9),
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 11,
-                                      letterSpacing: 1.4,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      l10n.wrappedBannerKicker.toUpperCase(),
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(alpha: 0.9),
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 11,
+                                        letterSpacing: 1.4,
+                                      ),
                                     ),
                                   ),
                                 ),

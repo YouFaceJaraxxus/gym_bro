@@ -73,6 +73,12 @@ class TrainPageState extends State<TrainPage> {
     }
   }
 
+  /// The newest workout of mine still in progress (not one logged ahead).
+  TrainingSession? get _active {
+    final now = DateTime.now();
+    return _sessions?.where((s) => s.isActive && !s.startedAt.isAfter(now)).firstOrNull;
+  }
+
   void _push(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   /// Picks what to follow (or a free session) and opens the live logger,
@@ -112,6 +118,14 @@ class TrainPageState extends State<TrainPage> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
+          if (_active case final active?)
+            _ResumeCard(
+              session: active,
+              onResume: () async {
+                await resumeSession(context, active.id);
+                if (mounted) unawaited(_load());
+              },
+            ),
           _StartCard(starting: _starting, onStart: _start),
           const SizedBox(height: 4),
           _SectionHeader(title: l10n.polishTrainLast7Days),
@@ -183,11 +197,54 @@ class TrainPageState extends State<TrainPage> {
         _SessionRow(
           session: s,
           onTap: () async {
-            await Navigator.push(context, MaterialPageRoute(builder: (_) => SessionDetailPage(sessionId: s.id)));
+            // A workout still in progress opens in the logger to carry on.
+            if (s.isActive) {
+              await resumeSession(context, s.id);
+            } else {
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => SessionDetailPage(sessionId: s.id)));
+            }
             if (mounted) unawaited(_load());
           },
         ),
     ];
+  }
+}
+
+// ── Resume ────────────────────────────────────────────────────────────────────
+
+/// A workout left open (the app was closed or the user stepped away).
+class _ResumeCard extends StatelessWidget {
+  const _ResumeCard({required this.session, required this.onResume});
+
+  final TrainingSession session;
+  final VoidCallback onResume;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    final name = session.trainingName ?? l10n.trainingSessionFree;
+    final started = DateFormat.Hm(locale).format(session.startedAt.toLocal());
+    return Card(
+      color: colors.successContainer,
+      child: ListTile(
+        contentPadding: const EdgeInsets.fromLTRB(16, 6, 10, 6),
+        leading: Icon(Icons.radio_button_checked, color: colors.onSuccessContainer),
+        title: Text(
+          l10n.trainingResumeCardTitle,
+          style: TextStyle(fontWeight: FontWeight.w600, color: colors.onSuccessContainer),
+        ),
+        subtitle: Text(
+          l10n.trainingResumeCardBody(name, started),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: colors.onSuccessContainer),
+        ),
+        trailing: FilledButton(onPressed: onResume, child: Text(l10n.trainingSessionResume)),
+        onTap: onResume,
+      ),
+    );
   }
 }
 

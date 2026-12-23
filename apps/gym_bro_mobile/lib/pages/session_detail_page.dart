@@ -10,11 +10,16 @@ import '../services/health_sync_service.dart';
 import '../services/settings_service.dart';
 import '../widgets/share_post.dart';
 import '../widgets/app_bottom_sheet.dart';
+import 'session_log_page.dart' show resumeSession;
 
 class SessionDetailPage extends StatefulWidget {
   final String sessionId;
 
-  const SessionDetailPage({super.key, required this.sessionId});
+  /// The athlete's name, when a trainer opens a client's session (titles
+  /// the logger if they resume it).
+  final String? clientName;
+
+  const SessionDetailPage({super.key, required this.sessionId, this.clientName});
 
   @override
   State<SessionDetailPage> createState() => _SessionDetailPageState();
@@ -278,6 +283,14 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
     }
   }
 
+  /// Back into the live logger; reloads after, since sets or the end changed.
+  Future<void> _resume() async {
+    final changed = await resumeSession(context, widget.sessionId, clientName: widget.clientName);
+    if (!mounted) return;
+    if (changed) _changed = true;
+    await _load();
+  }
+
   Future<void> _delete() async {
     final cs = Theme.of(context).colorScheme;
     final l10n = context.l10n;
@@ -356,6 +369,12 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
           title: Text(l10n.trainingSessionDetailTitle),
           actions: [
             if (isOwner && !session.isActive) SharePostButton(target: workoutShareTarget(session)),
+            if (canEdit && session.isActive)
+              TextButton.icon(
+                onPressed: _resume,
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: Text(l10n.trainingSessionResume),
+              ),
             if (canEdit)
               IconButton(
                 tooltip: l10n.trainingSessionDeleteTooltip,

@@ -3663,6 +3663,7 @@ class AppLocalizationsSr extends AppLocalizations {
       other: 'Pozovi na $count časova',
       few: 'Pozovi na $count časa',
       one: 'Pozovi na 1 čas',
+      zero: 'Pozovi na časove',
     );
     return '$_temp0';
   }
@@ -6394,6 +6395,18 @@ class AppLocalizationsSr extends AppLocalizations {
   String get peopleFollowers => 'Pratioci';
 
   @override
+  String peopleFollowersLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pratilaca',
+      few: 'Pratioca',
+      one: 'Pratilac',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get peopleFollowing => 'Pratiš';
 
   @override
@@ -6421,6 +6434,18 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get peopleFriends => 'Prijatelji';
+
+  @override
+  String peopleFriendsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prijatelja',
+      few: 'Prijatelja',
+      one: 'Prijatelj',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get peopleGoPublicBody =>
@@ -6652,6 +6677,18 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get peoplePosts => 'Objave';
+
+  @override
+  String peoplePostsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Objava',
+      few: 'Objave',
+      one: 'Objava',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get peoplePrivacy => 'Privatnost';
@@ -10962,6 +10999,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get trainingLogCouldNotStart => 'Pokretanje nije uspelo';
 
   @override
+  String get trainingLogDiscard => 'Odbaci';
+
+  @override
   String trainingLogElapsed(String time) {
     return 'Proteklo vreme $time';
   }
@@ -10985,6 +11025,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Ovim se beleži vreme završetka treninga.';
 
   @override
+  String trainingLogFinishMessageClient(String name) {
+    return 'Ovim se beleži vreme završetka treninga za $name.';
+  }
+
+  @override
   String get trainingLogFinishMessageOffline =>
       'Ovim se beleži vreme završetka treninga. Serije sačuvane oflajn sinhronizovaće se kad ponovo budeš onlajn.';
 
@@ -10996,6 +11041,20 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get trainingLogKeepGoing => 'Nastavi';
+
+  @override
+  String get trainingLogLeave => 'Napusti';
+
+  @override
+  String get trainingLogLeaveMessage =>
+      'Ostaje u toku sa upisanim serijama. Nastavi ga iz Treninga kad god želiš ili ga odbaci.';
+
+  @override
+  String get trainingLogLeaveMessageEmpty =>
+      'Još ništa nije upisano. Ostavi ga otvorenog da nastaviš kasnije iz Treninga ili ga odbaci.';
+
+  @override
+  String get trainingLogLeaveTitle => 'Napustiti ovaj trening?';
 
   @override
   String get trainingLogLog => 'Zabeleži';
@@ -11704,6 +11763,14 @@ class AppLocalizationsSr extends AppLocalizations {
   String get trainingRestTitle => 'Odmor';
 
   @override
+  String trainingResumeCardBody(String name, String time) {
+    return '$name · počeo u $time';
+  }
+
+  @override
+  String get trainingResumeCardTitle => 'Trening u toku';
+
+  @override
   String get trainingRoutineAdd => 'Dodaj';
 
   @override
@@ -11963,6 +12030,9 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get trainingSessionRepsWholeNumber =>
       'Ponavljanja moraju biti ceo broj';
+
+  @override
+  String get trainingSessionResume => 'Nastavi';
 
   @override
   String get trainingSessionSendComment => 'Pošalji komentar';
@@ -16775,6 +16845,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
       other: 'Pozovi na $count časova',
       few: 'Pozovi na $count časa',
       one: 'Pozovi na 1 čas',
+      zero: 'Pozovi na časove',
     );
     return '$_temp0';
   }
@@ -19506,6 +19577,18 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get peopleFollowers => 'Pratioci';
 
   @override
+  String peopleFollowersLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pratilaca',
+      few: 'Pratioca',
+      one: 'Pratilac',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get peopleFollowing => 'Pratiš';
 
   @override
@@ -19533,6 +19616,18 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get peopleFriends => 'Prijatelji';
+
+  @override
+  String peopleFriendsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prijatelja',
+      few: 'Prijatelja',
+      one: 'Prijatelj',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get peopleGoPublicBody =>
@@ -19764,6 +19859,18 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get peoplePosts => 'Objave';
+
+  @override
+  String peoplePostsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Objava',
+      few: 'Objave',
+      one: 'Objava',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get peoplePrivacy => 'Privatnost';
@@ -24074,6 +24181,9 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get trainingLogCouldNotStart => 'Pokretanje nije uspelo';
 
   @override
+  String get trainingLogDiscard => 'Odbaci';
+
+  @override
   String trainingLogElapsed(String time) {
     return 'Proteklo vreme $time';
   }
@@ -24097,6 +24207,11 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
       'Ovim se beleži vreme završetka treninga.';
 
   @override
+  String trainingLogFinishMessageClient(String name) {
+    return 'Ovim se beleži vreme završetka treninga za $name.';
+  }
+
+  @override
   String get trainingLogFinishMessageOffline =>
       'Ovim se beleži vreme završetka treninga. Serije sačuvane oflajn sinhronizovaće se kad ponovo budeš onlajn.';
 
@@ -24108,6 +24223,20 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get trainingLogKeepGoing => 'Nastavi';
+
+  @override
+  String get trainingLogLeave => 'Napusti';
+
+  @override
+  String get trainingLogLeaveMessage =>
+      'Ostaje u toku sa upisanim serijama. Nastavi ga iz Treninga kad god želiš ili ga odbaci.';
+
+  @override
+  String get trainingLogLeaveMessageEmpty =>
+      'Još ništa nije upisano. Ostavi ga otvorenog da nastaviš kasnije iz Treninga ili ga odbaci.';
+
+  @override
+  String get trainingLogLeaveTitle => 'Napustiti ovaj trening?';
 
   @override
   String get trainingLogLog => 'Zabeleži';
@@ -24816,6 +24945,14 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get trainingRestTitle => 'Odmor';
 
   @override
+  String trainingResumeCardBody(String name, String time) {
+    return '$name · počeo u $time';
+  }
+
+  @override
+  String get trainingResumeCardTitle => 'Trening u toku';
+
+  @override
   String get trainingRoutineAdd => 'Dodaj';
 
   @override
@@ -25075,6 +25212,9 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   @override
   String get trainingSessionRepsWholeNumber =>
       'Ponavljanja moraju biti ceo broj';
+
+  @override
+  String get trainingSessionResume => 'Nastavi';
 
   @override
   String get trainingSessionSendComment => 'Pošalji komentar';

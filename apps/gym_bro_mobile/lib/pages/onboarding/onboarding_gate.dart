@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../services/api_service.dart';
 import '../../services/auth_manager.dart';
 import '../../services/settings_service.dart';
+import '../../services/water_service.dart';
 import 'onboarding_page.dart';
 
 /// Shows the first-run flow once, to someone who never finished or skipped it.
@@ -31,6 +33,9 @@ class OnboardingGate {
       await Navigator.of(context).push(
         MaterialPageRoute<bool>(fullscreenDialog: true, builder: (_) => const OnboardingPage()),
       );
+      // The weight and goal just chosen set today's water goal: Home loaded
+      // it before onboarding, so fetch it again.
+      unawaited(WaterService.instance.refresh().then((_) {}, onError: (Object _) {}));
     } catch (_) {
       // Offline or the server failed: try again next time.
     } finally {

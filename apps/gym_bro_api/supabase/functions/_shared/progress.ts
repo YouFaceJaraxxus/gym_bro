@@ -1,4 +1,4 @@
-import { sql } from "npm:kysely@^0.27";
+import { type RawBuilder, sql } from "npm:kysely@^0.27";
 
 // ── Logged drops, resolved to their exercise ──────────────────────────────────
 // Weights and reps live on session_drop_log. The exercise a drop belongs to is:
@@ -27,6 +27,7 @@ export function userDropRows(userId: string) {
            FROM training_set_exercise x
           WHERE x.training_set_id = sl.training_set_id)
       )                       AS exercise_id,
+      tset.type               AS set_type,
       dl.rep_type_actual      AS rep_type,
       dl.rep_count_actual     AS reps,
       dl.weight_kg_actual     AS weight_kg,
@@ -46,11 +47,35 @@ export function userDropRows(userId: string) {
     FROM training_session ts
     JOIN session_set_log sl        ON sl.session_id = ts.id
     JOIN session_drop_log dl       ON dl.session_set_log_id = sl.id
+    LEFT JOIN training_set tset         ON tset.id = sl.training_set_id
     LEFT JOIN training_set_drop tsd     ON tsd.id = dl.training_set_drop_id
     LEFT JOIN training_set_exercise tse ON tse.id = tsd.training_set_exercise_id
     WHERE ts.user_id = ${userId}
       AND ts.started_at <= NOW() -- sessions logged ahead of time haven't happened yet
   `;
+}
+
+/**
+ * Working sets as people count them: every logged row (drop log) is a set,
+ * except the rows of a drop set, which together are one. [sessionIds] is
+ * SQL yielding session ids (a column reference or a subquery).
+ */
+export function workingSetCount(sessionIds: RawBuilder<unknown>) {
+  return sql<number>`(
+    SELECT COALESCE(SUM(CASE WHEN wst.type = 'dropset' THEN 1
+                             ELSE GREATEST(1, (SELECT COUNT(*) FROM session_drop_log wd
+                                                WHERE wd.session_set_log_id = wsl.id)) END), 0)::int
+      FROM session_set_log wsl
+      LEFT JOIN training_set wst ON wst.id = wsl.training_set_id
+     WHERE wsl.session_id IN (${sessionIds})
+  )`;
+}
+
+/** The same count over rows of [userDropRows] (aliased [alias]), for GROUP BY queries. */
+export function workingSetsOfDrops(alias: string) {
+  const a = sql.raw(alias);
+  return sql<number>`(COUNT(*) FILTER (WHERE ${a}.set_type IS DISTINCT FROM 'dropset')
+    + COUNT(DISTINCT ${a}.set_log_id) FILTER (WHERE ${a}.set_type = 'dropset'))::int`;
 }
 
 /** Epley estimated one-rep max; null unless reps ≥ 1 and weight > 0. */

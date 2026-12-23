@@ -337,7 +337,7 @@ class _RoutinePickerSheetState extends State<RoutinePickerSheet> {
           subtitle: Text(
             [
               r.scheduleLabel(l10n),
-              l10n.trainingRoutineTrainingCount(r.trainings.length),
+              l10n.trainingRoutineTrainingCount(r.trainingCount),
               if (mine) l10n.trainingRoutineMine,
               if (!r.isPublic) l10n.trainingRoutinePrivate,
             ].join(' · '),

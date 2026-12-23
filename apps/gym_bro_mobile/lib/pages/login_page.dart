@@ -44,7 +44,9 @@ class _LoginPageState extends State<LoginPage> {
         profileData: data['profile'] as Map<String, dynamic>?,
       );
       if (mounted) {
-        Navigator.pushReplacementNamed(context, '/home');
+        // Clear the whole auth stack (signup, forgot password…) so Back can't
+        // return to a login screen.
+        Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false);
       }
     } catch (e) {
       setState(() => _error = e.toString().replaceFirst('Exception: ', ''));

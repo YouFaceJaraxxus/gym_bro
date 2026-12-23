@@ -193,5 +193,14 @@
   "trainingMemberNoRoutines": "Nema dodeljenih programa",
   "trainingMemberNoSessions": "Još nema zabeleženih treninga",
   "trainingMemberProgramWorkout": "Trening iz programa",
-  "trainingMemberNoMealPlans": "Nema dodeljenih planova ishrane"
+  "trainingMemberNoMealPlans": "Nema dodeljenih planova ishrane",
+  "trainingLogLeaveTitle": "Napustiti ovaj trening?",
+  "trainingLogLeaveMessage": "Ostaje u toku sa upisanim serijama. Nastavi ga iz Treninga kad god želiš ili ga odbaci.",
+  "trainingLogLeaveMessageEmpty": "Još ništa nije upisano. Ostavi ga otvorenog da nastaviš kasnije iz Treninga ili ga odbaci.",
+  "trainingLogLeave": "Napusti",
+  "trainingLogDiscard": "Odbaci",
+  "trainingSessionResume": "Nastavi",
+  "trainingResumeCardTitle": "Trening u toku",
+  "trainingResumeCardBody": "{name} · počeo u {time}",
+  "trainingLogFinishMessageClient": "Ovim se beleži vreme završetka treninga za {name}."
 }

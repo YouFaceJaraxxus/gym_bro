@@ -3644,6 +3644,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: 'Invite to $count classes',
       one: 'Invite to 1 class',
+      zero: 'Invite to classes',
     );
     return '$_temp0';
   }
@@ -6353,6 +6354,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleFollowers => 'Followers';
 
   @override
+  String peopleFollowersLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Followers',
+      one: 'Follower',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get peopleFollowing => 'Following';
 
   @override
@@ -6379,6 +6391,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peopleFriends => 'Friends';
+
+  @override
+  String peopleFriendsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Friends',
+      one: 'Friend',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get peopleGoPublicBody =>
@@ -6610,6 +6633,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peoplePosts => 'Posts';
+
+  @override
+  String peoplePostsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Posts',
+      one: 'Post',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get peoplePrivacy => 'Privacy';
@@ -10847,6 +10881,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingLogCouldNotStart => 'Could not start';
 
   @override
+  String get trainingLogDiscard => 'Discard';
+
+  @override
   String trainingLogElapsed(String time) {
     return 'Elapsed time $time';
   }
@@ -10870,6 +10907,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This will record the end time of your workout.';
 
   @override
+  String trainingLogFinishMessageClient(String name) {
+    return 'This will record the end time of $name\'s workout.';
+  }
+
+  @override
   String get trainingLogFinishMessageOffline =>
       'This will record the end time of your workout. Sets saved offline will sync when you\'re back online.';
 
@@ -10881,6 +10923,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingLogKeepGoing => 'Keep going';
+
+  @override
+  String get trainingLogLeave => 'Leave';
+
+  @override
+  String get trainingLogLeaveMessage =>
+      'It stays in progress with the sets you logged. Resume it from Train any time, or discard it.';
+
+  @override
+  String get trainingLogLeaveMessageEmpty =>
+      'Nothing is logged yet. Keep it open to resume from Train later, or discard it.';
+
+  @override
+  String get trainingLogLeaveTitle => 'Leave this workout?';
 
   @override
   String get trainingLogLog => 'Log';
@@ -11583,6 +11639,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingRestTitle => 'Rest';
 
   @override
+  String trainingResumeCardBody(String name, String time) {
+    return '$name · started $time';
+  }
+
+  @override
+  String get trainingResumeCardTitle => 'Workout in progress';
+
+  @override
   String get trainingRoutineAdd => 'Add';
 
   @override
@@ -11839,6 +11903,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingSessionRepsWholeNumber => 'Reps must be a whole number';
+
+  @override
+  String get trainingSessionResume => 'Resume';
 
   @override
   String get trainingSessionSendComment => 'Send comment';

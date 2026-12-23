@@ -53,7 +53,7 @@ class _VerifyInvitePageState extends State<VerifyInvitePage> {
         data,
         profileData: data['profile'] as Map<String, dynamic>?,
       );
-      if (mounted) Navigator.pushReplacementNamed(context, '/home');
+      if (mounted) Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false);
     } catch (e) {
       setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {

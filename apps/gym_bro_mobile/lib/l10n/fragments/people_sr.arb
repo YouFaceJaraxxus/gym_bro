@@ -191,5 +191,8 @@
   "peopleDiscard": "Odbaci",
   "peopleViewProfile": "Pogledaj profil",
   "peopleRequestsSubtitle": "Zahtevi za praćenje i prijateljstvo",
-  "peopleSettingSaved": "Sačuvano"
+  "peopleSettingSaved": "Sačuvano",
+  "peoplePostsLabel": "{count, plural, one{Objava} few{Objave} other{Objava}}",
+  "peopleFollowersLabel": "{count, plural, one{Pratilac} few{Pratioca} other{Pratilaca}}",
+  "peopleFriendsLabel": "{count, plural, one{Prijatelj} few{Prijatelja} other{Prijatelja}}"
 }

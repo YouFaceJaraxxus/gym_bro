@@ -33,6 +33,10 @@ import 'workout_complete_page.dart';
 ///
 /// A trainer passes [clientId] (and [clientName]) to run the session for
 /// someone they coach; it's saved as the client's, with the trainer on it.
+///
+/// [resume] reopens a session still in progress (see [resumeSession]) with
+/// the sets already logged. Leaving asks first: the session stays open to
+/// resume later, or is discarded.
 class SessionLogPage extends StatefulWidget {
   final Training? training;
   final String? clientId;
@@ -41,12 +45,16 @@ class SessionLogPage extends StatefulWidget {
   /// The planned workout this session confirms (marked done once logged).
   final String? planEntryId;
 
+  /// A session in progress to carry on with, with its set logs.
+  final TrainingSession? resume;
+
   const SessionLogPage({
     super.key,
     this.training,
     this.clientId,
     this.clientName,
     this.planEntryId,
+    this.resume,
   });
 
   @override
@@ -62,6 +70,12 @@ class _SessionLogPageState extends State<SessionLogPage> {
   bool _starting = true;
   bool _finishing = false;
   String? _error;
+
+  /// Set once the user chose to leave (or discard), so the pop goes through.
+  bool _leaving = false;
+
+  /// Free-form sets already logged in a resumed session.
+  List<SessionSetLog> _restoredAdHoc = const [];
 
   /// PRs reported this session, for the summary.
   int _prCount = 0;
@@ -87,14 +101,107 @@ class _SessionLogPageState extends State<SessionLogPage> {
   @override
   void initState() {
     super.initState();
-    _startSession();
+    final resume = widget.resume;
+    if (resume != null) {
+      _restore(resume);
+    } else {
+      _startSession();
+    }
     _history.addListener(_onHistory);
     _history.load([
       for (final set in widget.training?.sets ?? const <TrainingSet>[])
         for (final ex in set.exercises) ex.exerciseId,
     ]);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _elapsed += const Duration(seconds: 1));
+      if (!mounted) return;
+      // From the session's start, so a resumed session shows its real length.
+      final started = _session?.startedAt;
+      setState(() {
+        if (started == null) {
+          _elapsed += const Duration(seconds: 1);
+        } else {
+          final d = DateTime.now().difference(started);
+          _elapsed = d.isNegative ? Duration.zero : d;
+        }
+      });
+    });
+  }
+
+  /// Picks up [s] where it was left: its logged sets show as done.
+  void _restore(TrainingSession s) {
+    _session = s;
+    _starting = false;
+    final sets = widget.training?.sets ?? const <TrainingSet>[];
+    final adHoc = <SessionSetLog>[];
+    for (final log in s.setLogs) {
+      final i = sets.indexWhere((t) => t.id == log.trainingSetId);
+      if (i < 0) {
+        adHoc.add(log);
+        continue;
+      }
+      final planned = {
+        for (final ex in sets[i].exercises)
+          for (final d in ex.drops) d.id: ex,
+      };
+      _loggedDrops[i] = [
+        for (final d in log.dropLogs)
+          _LoggedDrop(
+            trainingSetDropId: d.trainingSetDropId,
+            exerciseId: planned[d.trainingSetDropId]?.exerciseId ?? log.exerciseId,
+            exerciseName: planned[d.trainingSetDropId]?.exercise?.name ?? log.exerciseName ?? '',
+            dropNumber: d.dropNumber,
+            repType: d.repTypeActual,
+            repCount: d.repCountActual,
+            weightKg: d.weightKgActual,
+            side: d.side,
+          ),
+      ];
+    }
+    _restoredAdHoc = adHoc;
+  }
+
+  bool get _hasLoggedSets =>
+      _loggedDrops.isNotEmpty || _restoredAdHoc.isNotEmpty || _adHocCount > 0;
+
+  /// Sets logged in the free-form logger this visit.
+  int _adHocCount = 0;
+
+  /// Back while a session is open: keep it for later, discard it, or stay.
+  Future<void> _confirmLeave() async {
+    final l10n = context.l10n;
+    final choice = await showDialog<_LeaveChoice>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.trainingLogLeaveTitle),
+        content: Text(_hasLoggedSets ? l10n.trainingLogLeaveMessage : l10n.trainingLogLeaveMessageEmpty),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, _LeaveChoice.discard),
+            style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
+            child: Text(l10n.trainingLogDiscard),
+          ),
+          TextButton(onPressed: () => Navigator.pop(ctx, _LeaveChoice.stay), child: Text(l10n.trainingLogKeepGoing)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, _LeaveChoice.leave), child: Text(l10n.trainingLogLeave)),
+        ],
+      ),
+    );
+    if (!mounted || choice == null || choice == _LeaveChoice.stay) return;
+    if (choice == _LeaveChoice.discard) {
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        final token = await AuthManager.instance.getValidToken();
+        await _api.deleteTrainingSession(token, _session!.id);
+      } catch (e) {
+        messenger.showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+        return;
+      }
+      _rest.skip();
+    }
+    if (!mounted) return;
+    // PopScope reads canPop from the last build: pop once it allows it.
+    setState(() => _leaving = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop(true);
     });
   }
 
@@ -146,9 +253,11 @@ class _SessionLogPageState extends State<SessionLogPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.trainingLogFinishTitle),
-        content: Text(_pendingSets.isEmpty
-            ? l10n.trainingLogFinishMessage
-            : l10n.trainingLogFinishMessageOffline),
+        content: Text(_pendingSets.isNotEmpty
+            ? l10n.trainingLogFinishMessageOffline
+            : widget.clientName != null
+                ? l10n.trainingLogFinishMessageClient(widget.clientName!)
+                : l10n.trainingLogFinishMessage),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.trainingLogKeepGoing)),
@@ -295,7 +404,12 @@ class _SessionLogPageState extends State<SessionLogPage> {
 
     return ValueListenableBuilder<String>(
       valueListenable: _settings.weightUnit,
-      builder: (context, _, _) => Scaffold(
+      builder: (context, _, _) => PopScope(
+        canPop: _finishing || _leaving,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _confirmLeave();
+        },
+        child: Scaffold(
         appBar: AppBar(
           title: widget.clientName == null
               ? Text(widget.training?.name ?? l10n.trainingSessionFree)
@@ -352,7 +466,25 @@ class _SessionLogPageState extends State<SessionLogPage> {
                       session: _session!,
                       api: _api,
                       history: _history,
-                      onLogged: _onSetLogged,
+                      restored: _restoredAdHoc,
+                      onLogged: ({
+                        SessionSetLog? result,
+                        bool queued = false,
+                        required String Function(String? exerciseId) exerciseName,
+                        int? restSeconds,
+                        double? weightKg,
+                        String? nextUp,
+                      }) {
+                        _adHocCount++;
+                        _onSetLogged(
+                          result: result,
+                          queued: queued,
+                          exerciseName: exerciseName,
+                          restSeconds: restSeconds,
+                          weightKg: weightKg,
+                          nextUp: nextUp,
+                        );
+                      },
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
@@ -400,7 +532,38 @@ class _SessionLogPageState extends State<SessionLogPage> {
           ],
         ),
       ),
+      ),
     );
+  }
+}
+
+enum _LeaveChoice { stay, leave, discard }
+
+/// Reopens [sessionId], still in progress, in the live logger (with the
+/// training it follows). A trainer resuming a client's session runs it for
+/// them. Completes when the logger closes; true when something changed.
+Future<bool> resumeSession(BuildContext context, String sessionId, {String? clientName}) async {
+  final navigator = Navigator.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final api = ApiService();
+  try {
+    final token = await AuthManager.instance.getValidToken();
+    final session = await api.getTrainingSession(token, sessionId);
+    final training = session.trainingId == null ? null : await api.getTraining(token, session.trainingId!);
+    final me = AuthManager.instance.profile?.id;
+    final forClient = me != null && session.userId != me;
+    final changed = await navigator.push<bool>(MaterialPageRoute(
+      builder: (_) => SessionLogPage(
+        training: training,
+        resume: session,
+        clientId: forClient ? session.userId : null,
+        clientName: forClient ? clientName : null,
+      ),
+    ));
+    return changed ?? false;
+  } catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+    return false;
   }
 }
 
@@ -685,7 +848,16 @@ class _FreeFormLogger extends StatefulWidget {
   final OverloadHistory history;
   final _OnSetLogged onLogged;
 
-  const _FreeFormLogger({required this.session, required this.api, required this.history, required this.onLogged});
+  /// Sets already logged (a resumed session), shown first.
+  final List<SessionSetLog> restored;
+
+  const _FreeFormLogger({
+    required this.session,
+    required this.api,
+    required this.history,
+    required this.onLogged,
+    this.restored = const [],
+  });
 
   @override
   State<_FreeFormLogger> createState() => _FreeFormLoggerState();
@@ -694,6 +866,28 @@ class _FreeFormLogger extends StatefulWidget {
 class _FreeFormLoggerState extends State<_FreeFormLogger> {
   final List<_AdHocEntry> _logged = [];
   Exercise? _lastExercise;
+  bool _restoredDone = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_restoredDone) return;
+    _restoredDone = true;
+    final l10n = context.l10n;
+    final settings = SettingsService.instance;
+    for (final log in widget.restored) {
+      final d = log.dropLogs.firstOrNull;
+      if (d == null) continue;
+      final reps = d.repTypeActual == RepType.count && d.repCountActual != null
+          ? l10n.trainingProgressRepsCount(d.repCountActual!)
+          : d.repTypeActual.label(l10n);
+      final w = d.weightKgActual;
+      _logged.add(_AdHocEntry(
+        exerciseName: log.exerciseName ?? l10n.trainingLogExercise,
+        summary: w != null ? '$reps @ ${settings.formatWeight(w)}' : reps,
+      ));
+    }
+  }
 
   Future<void> _logSet() async {
     final r = await showAppBottomSheet<_AdHocResult>(
@@ -774,7 +968,10 @@ class _FreeFormLoggerState extends State<_FreeFormLogger> {
                   },
                 ),
         ),
-        Padding(
+        // Clear of the system navigation bar (edge-to-edge on Android 15+).
+        SafeArea(
+          top: false,
+          child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           child: SizedBox(
             width: double.infinity,
@@ -784,6 +981,7 @@ class _FreeFormLoggerState extends State<_FreeFormLogger> {
               label: Text(l10n.trainingLogLogASet),
             ),
           ),
+        ),
         ),
       ],
     );

@@ -5668,7 +5668,7 @@ abstract class AppLocalizations {
   /// No description provided for @customersInviteToClasses.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Invite to 1 class} other{Invite to {count} classes}}'**
+  /// **'{count, plural, =0{Invite to classes} =1{Invite to 1 class} other{Invite to {count} classes}}'**
   String customersInviteToClasses(int count);
 
   /// No description provided for @customersInvited.
@@ -10171,6 +10171,12 @@ abstract class AppLocalizations {
   /// **'Followers'**
   String get peopleFollowers;
 
+  /// No description provided for @peopleFollowersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Follower} other{Followers}}'**
+  String peopleFollowersLabel(int count);
+
   /// No description provided for @peopleFollowing.
   ///
   /// In en, this message translates to:
@@ -10206,6 +10212,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friends'**
   String get peopleFriends;
+
+  /// No description provided for @peopleFriendsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Friend} other{Friends}}'**
+  String peopleFriendsLabel(int count);
 
   /// No description provided for @peopleGoPublicBody.
   ///
@@ -10602,6 +10614,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Posts'**
   String get peoplePosts;
+
+  /// No description provided for @peoplePostsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Post} other{Posts}}'**
+  String peoplePostsLabel(int count);
 
   /// No description provided for @peoplePrivacy.
   ///
@@ -17467,6 +17485,12 @@ abstract class AppLocalizations {
   /// **'Could not start'**
   String get trainingLogCouldNotStart;
 
+  /// No description provided for @trainingLogDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get trainingLogDiscard;
+
   /// No description provided for @trainingLogElapsed.
   ///
   /// In en, this message translates to:
@@ -17503,6 +17527,12 @@ abstract class AppLocalizations {
   /// **'This will record the end time of your workout.'**
   String get trainingLogFinishMessage;
 
+  /// No description provided for @trainingLogFinishMessageClient.
+  ///
+  /// In en, this message translates to:
+  /// **'This will record the end time of {name}\'s workout.'**
+  String trainingLogFinishMessageClient(String name);
+
   /// No description provided for @trainingLogFinishMessageOffline.
   ///
   /// In en, this message translates to:
@@ -17526,6 +17556,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep going'**
   String get trainingLogKeepGoing;
+
+  /// No description provided for @trainingLogLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get trainingLogLeave;
+
+  /// No description provided for @trainingLogLeaveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays in progress with the sets you logged. Resume it from Train any time, or discard it.'**
+  String get trainingLogLeaveMessage;
+
+  /// No description provided for @trainingLogLeaveMessageEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is logged yet. Keep it open to resume from Train later, or discard it.'**
+  String get trainingLogLeaveMessageEmpty;
+
+  /// No description provided for @trainingLogLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this workout?'**
+  String get trainingLogLeaveTitle;
 
   /// No description provided for @trainingLogLog.
   ///
@@ -18725,6 +18779,18 @@ abstract class AppLocalizations {
   /// **'Rest'**
   String get trainingRestTitle;
 
+  /// No description provided for @trainingResumeCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · started {time}'**
+  String trainingResumeCardBody(String name, String time);
+
+  /// No description provided for @trainingResumeCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout in progress'**
+  String get trainingResumeCardTitle;
+
   /// No description provided for @trainingRoutineAdd.
   ///
   /// In en, this message translates to:
@@ -19162,6 +19228,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reps must be a whole number'**
   String get trainingSessionRepsWholeNumber;
+
+  /// No description provided for @trainingSessionResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get trainingSessionResume;
 
   /// No description provided for @trainingSessionSendComment.
   ///

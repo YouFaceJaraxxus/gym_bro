@@ -109,11 +109,15 @@ class Routine {
   final int? numWeeks;
   final List<RoutineImage> images;
   final List<RoutineTrainingEntry> trainings;
+
+  /// How many trainings it schedules. List responses leave [trainings] out
+  /// and send `training_count` instead.
+  final int trainingCount;
   final RoutineImage? thumbnail;
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  const Routine({
+  Routine({
     required this.id,
     required this.name,
     this.description,
@@ -124,10 +128,11 @@ class Routine {
     this.numWeeks,
     required this.images,
     required this.trainings,
+    int? trainingCount,
     this.thumbnail,
     required this.createdAt,
     required this.updatedAt,
-  });
+  }) : trainingCount = trainingCount ?? trainings.length;
 
   factory Routine.fromJson(Map<String, dynamic> json) {
     final rawImages = json['images'] as List<dynamic>? ?? [];
@@ -151,6 +156,9 @@ class Routine {
       trainings: rawTrainings
           .map((t) => RoutineTrainingEntry.fromJson(t as Map<String, dynamic>))
           .toList(),
+      trainingCount: rawTrainings.isNotEmpty
+          ? rawTrainings.length
+          : (json['training_count'] as num?)?.toInt(),
       thumbnail: rawThumb != null ? RoutineImage.fromJson(rawThumb) : null,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),

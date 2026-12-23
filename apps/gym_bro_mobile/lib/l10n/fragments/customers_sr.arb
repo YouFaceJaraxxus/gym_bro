@@ -16,7 +16,7 @@
   "customersChooseClassesHint": "Nije obavezno. Svaki poziv na čas prihvataju sami, a ovo možeš kasnije da promeniš.",
   "customersNoActiveClasses": "Još nemaš aktivnih časova na koje možeš da ih pozoveš.",
   "customersJustAdd": "Samo dodaj",
-  "customersInviteToClasses": "{count, plural, =1{Pozovi na 1 čas} few{Pozovi na {count} časa} other{Pozovi na {count} časova}}",
+  "customersInviteToClasses": "{count, plural, =0{Pozovi na časove} =1{Pozovi na 1 čas} few{Pozovi na {count} časa} other{Pozovi na {count} časova}}",
   "customersAdded": "{name} je pozvan/a da ti bude klijent",
   "customersProgress": "Napredak",
   "customersProgressSubtitle": "Treninzi, dizanja i mere tela",

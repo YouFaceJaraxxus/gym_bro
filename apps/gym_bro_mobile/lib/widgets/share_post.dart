@@ -32,7 +32,7 @@ ShareTarget workoutShareTarget(TrainingSession s) {
       'ended_at': ?ended?.toUtc().toIso8601String(),
       if (ended != null) 'duration_minutes': ended.difference(s.startedAt).inMinutes,
       if (s.setLogs.isNotEmpty) ...{
-        'set_count': s.setLogs.length,
+        'set_count': s.setCount,
         'exercise_count': s.setLogs.map((l) => l.exerciseId).whereType<String>().toSet().length,
       },
     }),

@@ -494,9 +494,7 @@ class _ClassChooserState extends State<_ClassChooser> {
                           ? null
                           : () => Navigator.pop(context, _picked.toList()),
                       child: Text(
-                        l10n.customersInviteToClasses(
-                          _picked.isEmpty ? 1 : _picked.length,
-                        ),
+                        l10n.customersInviteToClasses(_picked.length),
                       ),
                     ),
                   ),

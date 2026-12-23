@@ -320,9 +320,10 @@ class _NewChatPageState extends State<NewChatPage> {
               : Text('@${p.username}', maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: excluded
           ? null
+          // The checked state is announced ("checked"/"not checked"); a fixed
+          // "Selected" label read for everyone was wrong half the time.
           : Semantics(
               checked: selected,
-              label: l10n.chatSelected,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 width: 24,

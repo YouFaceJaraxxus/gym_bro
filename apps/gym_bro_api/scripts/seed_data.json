@@ -3284,6 +3284,11 @@
               "source": "food_item",
               "name": "Whole Wheat Bread",
               "quantity_g_or_ml": 60
+            },
+            {
+              "source": "food_item",
+              "name": "Chicken Breast, Skinless",
+              "quantity_g_or_ml": 150
             }
           ]
         },
@@ -3293,7 +3298,7 @@
             {
               "source": "recipe",
               "name": "Turkey Chili",
-              "servings": 1
+              "servings": 2
             }
           ]
         },
@@ -3304,6 +3309,16 @@
               "source": "food_item",
               "name": "Blueberries",
               "quantity_g_or_ml": 100
+            },
+            {
+              "source": "food_item",
+              "name": "Almonds, Raw",
+              "quantity_g_or_ml": 30
+            },
+            {
+              "source": "food_item",
+              "name": "Banana",
+              "quantity_g_or_ml": 120
             }
           ]
         }

@@ -147,6 +147,56 @@ async function sweepAbandonedUploads(): Promise<number> {
   return stale.length;
 }
 
+/** A live session untouched this long was forgotten (the app was closed mid-workout). */
+const ABANDONED_SESSION_HOURS = 12;
+
+/**
+ * Closes live sessions nobody finished: one with logged sets ends at its
+ * last activity (so it counts like a finished workout), an empty one is
+ * deleted. Sessions logged ahead of time (started in the future) are left.
+ */
+async function closeAbandonedSessions(): Promise<{ ended: number; deleted: number }> {
+  const cutoff = sql<string>`NOW() - make_interval(hours => ${ABANDONED_SESSION_HOURS})`;
+  const ended = await db
+    .updateTable("training_session")
+    .set({ ended_at: sql<string>`GREATEST(updated_at, started_at)` })
+    .where("ended_at", "is", null)
+    .where("started_at", "<", cutoff)
+    .where("updated_at", "<", cutoff)
+    .where(({ exists, selectFrom }) =>
+      exists(selectFrom("session_set_log").select("session_set_log.id")
+        .whereRef("session_set_log.session_id", "=", "training_session.id"))
+    )
+    .executeTakeFirst();
+  const deleted = await db
+    .deleteFrom("training_session")
+    .where("ended_at", "is", null)
+    .where("started_at", "<", cutoff)
+    .where("updated_at", "<", cutoff)
+    .where(({ not, exists, selectFrom }) =>
+      not(exists(selectFrom("session_set_log").select("session_set_log.id")
+        .whereRef("session_set_log.session_id", "=", "training_session.id")))
+    )
+    // Keep one a coach already commented on; it's ended instead below.
+    .where(({ not, exists, selectFrom }) =>
+      not(exists(selectFrom("session_comment").select("session_comment.id")
+        .whereRef("session_comment.session_id", "=", "training_session.id")))
+    )
+    .executeTakeFirst();
+  // An empty one with comments: end it rather than lose the conversation.
+  const commented = await db
+    .updateTable("training_session")
+    .set({ ended_at: sql<string>`GREATEST(updated_at, started_at)` })
+    .where("ended_at", "is", null)
+    .where("started_at", "<", cutoff)
+    .where("updated_at", "<", cutoff)
+    .executeTakeFirst();
+  return {
+    ended: Number(ended.numUpdatedRows) + Number(commented.numUpdatedRows),
+    deleted: Number(deleted.numDeletedRows),
+  };
+}
+
 /**
  * Settles the streaks whose days closed since they were last brought up to
  * date (so gym boards and avatar badges reflect misses), oldest first.
@@ -225,6 +275,8 @@ Deno.serve(async (req: Request) => {
       const class_reminders = await sendClassReminders();
       step = "sweep_uploads";
       const abandoned_uploads_removed = await sweepAbandonedUploads();
+      step = "abandoned_sessions";
+      const abandoned_sessions = await closeAbandonedSessions();
       step = "class_sessions";
       // Keeps every class timetable 90 days ahead.
       const class_sessions_created = await topUpSeries(500);
@@ -247,6 +299,7 @@ Deno.serve(async (req: Request) => {
         expiring_notifications,
         class_reminders,
         abandoned_uploads_removed,
+        abandoned_sessions,
         class_sessions_created,
         streaks_settled,
         streak_reminders,
